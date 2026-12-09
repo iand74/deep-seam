@@ -29,7 +29,8 @@ To host it on GitHub Pages:
 - `src/core.js`: the level maps (32×16 character grids) and the platform physics. It has no rendering code.
 - `src/game.js`: the three.js scene, procedural textures, lighting, particles, audio, input and game flow.
 - `src/shell.html`: the page markup and styles.
-- `build.py`: inlines the sources into `index.html` (`python3 build.py`).
+- `icons/`: the app icon (`icon.svg` source plus PNGs) used for the home-screen icon and `manifest.webmanifest`.
+- `build.py`: inlines the sources and icon into `index.html` (`python3 build.py --repo` adds the web app manifest).
 - `tools/solve.js`: an automatic check that every key and exit can be reached (`node tools/solve.js`).
 
 ### Level legend

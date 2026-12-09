@@ -9,6 +9,10 @@
 <meta name="theme-color" content="#0b0806">
 <title>Deep Seam</title>
 <meta name="claude:search" content="Deep Seam is a first-person 3D cavern platformer that runs in the browser on phones, tablets and laptops. The player explores lamp-lit mine caverns, jumps between ledges, conveyor belts and crumbling floors, collects glowing keys and reaches the lift before their air runs out, dodging spiked rollers and crushing pistons. It looks like a moody torch-lit mine with timber props, crystals and dust, and plays like a classic single-screen platformer turned into an immersive 3D game.">
+<link rel="icon" type="image/png" href="/*FAVDATA*/">
+<link rel="apple-touch-icon" href="/*ICONDATA*/">
+<meta name="apple-mobile-web-app-title" content="Deep Seam">
+<!--MANIFEST-->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
@@ -120,7 +124,7 @@ body.touch .desk{display:none}body.touch .tch{display:contents}
 .note{font-size:13px;color:#9c8c7c;margin-top:12px}
 .big{font:clamp(30px,7vw,44px) Bungee,Impact,sans-serif;color:#fff;margin:6px 0}
 #rot{display:none}
-@media (orientation:portrait){body.touch #rot{display:block}}
+@media (orientation:portrait){body.touch #rot{display:inline}}
 #card{position:fixed;z-index:9;left:50%;top:38%;transform:translate(-50%,-50%);text-align:center;opacity:0;transition:opacity .5s;pointer-events:none;width:min(90vw,640px)}
 #card.show{opacity:1}
 #cardNum{font:15px Rubik,sans-serif;letter-spacing:.04em;color:#e5d7c8}
@@ -131,26 +135,77 @@ body.touch .desk{display:none}body.touch .tch{display:contents}
 </style>
 <div id="card"><div id="cardNum"></div><div id="cardName"></div><div id="cardKeys"></div></div>
 
-<div class="ov" id="title"><div class="panel">
-  <h1>Deep Seam</h1>
-  <p class="sub">A first-person dash through six lamp-lit caverns. Grab every key, then ride the lift out before your air runs dry.</p>
+<style>
+#home{position:fixed;inset:0;z-index:20;display:none;padding:calc(18px + var(--sa-t)) calc(22px + var(--sa-r)) calc(18px + var(--sa-b)) calc(22px + var(--sa-l));background:linear-gradient(90deg,rgba(8,5,3,.88) 0%,rgba(8,5,3,.55) 38%,rgba(8,5,3,0) 70%),linear-gradient(0deg,rgba(8,5,3,.7),rgba(8,5,3,0) 40%)}
+#home.show{display:flex;flex-direction:column;justify-content:center;gap:clamp(14px,3vh,26px)}
+.logo{display:flex;align-items:center;gap:clamp(12px,2.5vw,22px)}
+.logo img{width:clamp(64px,11vw,104px);height:auto;border-radius:22%;box-shadow:0 8px 30px rgba(0,0,0,.6);animation:emb 3.2s ease-in-out infinite}
+@keyframes emb{0%,100%{filter:drop-shadow(0 0 6px rgba(255,170,60,.35))}50%{filter:drop-shadow(0 0 22px rgba(255,170,60,.85))}}
+.wordmark{font:clamp(44px,9vw,92px)/.95 Bungee,Impact,sans-serif;color:var(--amber);margin:0;display:flex;flex-wrap:wrap;column-gap:.28em}
+.wordmark span{display:inline-block;animation:drop .9s cubic-bezier(.2,1.4,.4,1) both,flick 6s steps(1) infinite;text-shadow:0 4px 0 #4a2606,0 0 28px rgba(255,170,60,.55)}
+@keyframes drop{0%{opacity:0;transform:translateY(-60px) rotate(-8deg)}100%{opacity:1;transform:none}}
+@keyframes flick{0%,100%{opacity:1}91%{opacity:1}92%{opacity:.55}93%{opacity:1}95%{opacity:.7}96%{opacity:1}}
+.tag{margin:6px 0 0;color:#e8d8c6;font-size:clamp(14px,1.8vw,17px);max-width:36ch;text-shadow:0 1px 4px #000;animation:rise .8s .9s both}
+@keyframes rise{0%{opacity:0;transform:translateY(16px)}100%{opacity:1;transform:none}}
+.stripe{height:8px;width:min(420px,70vw);border-radius:4px;background:repeating-linear-gradient(-45deg,var(--haz) 0 14px,#111 14px 28px);background-size:40px 8px;animation:slide 1.2s linear infinite,rise .8s .7s both}
+@keyframes slide{to{background-position:40px 0}}
+.menu{display:grid;gap:12px;width:min(400px,100%);animation:rise .8s 1.1s both}
+.mb{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;width:100%;min-height:58px;padding:8px 18px;border:0;border-radius:14px;cursor:pointer;text-align:left;font:22px Bungee,Impact,sans-serif;color:#1a1006;background:linear-gradient(180deg,#ffc76a,#e8982a);box-shadow:0 4px 0 #7a4a10,0 10px 24px rgba(0,0,0,.45);transition:transform .12s}
+.mb small{font:500 13px Rubik,sans-serif;color:#4a2a08;margin-top:2px}
+.mb.alt{background:rgba(30,22,16,.88);color:var(--ink);box-shadow:0 4px 0 #000,0 10px 24px rgba(0,0,0,.45);border:1px solid rgba(255,179,71,.35)}
+.mb.alt small{color:#c9b8a6}
+.mb:active{transform:translateY(3px)}
+.mb:focus-visible,.chip:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.mb.pulse{animation:pul 2.4s ease-in-out 2s infinite}
+@keyframes pul{0%,100%{box-shadow:0 4px 0 #7a4a10,0 10px 24px rgba(0,0,0,.45)}50%{box-shadow:0 4px 0 #7a4a10,0 0 34px rgba(255,190,90,.75)}}
+.chips{display:flex;flex-wrap:wrap;gap:8px;align-items:center;animation:rise .8s 1.3s both}
+.chip{min-height:44px;padding:0 14px;border-radius:12px;border:1px solid rgba(255,179,71,.35);background:rgba(30,22,16,.85);color:var(--ink);font:500 14px Rubik,sans-serif;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.chip.on{background:var(--amber);color:#1a1006;font-weight:700}
+.qg{display:inline-flex;gap:8px;align-items:center;flex-wrap:nowrap}
+.chips .lab{font-size:13px;color:#c9b8a6;margin-left:4px}
+.foot{font-size:13px;color:#b5a492;animation:rise .8s 1.5s both}
+#fade{position:fixed;inset:0;z-index:15;background:#000;opacity:0;pointer-events:none;transition:opacity .7s}
+#fade.on{opacity:1}
+@media (max-height:520px){#home.show{gap:10px}.wordmark{font-size:44px}.logo img{width:58px}.tag{display:none}.mb{min-height:48px;font-size:18px}.menu{gap:8px}}
+@media (orientation:portrait) and (max-width:700px){#home{background:linear-gradient(0deg,rgba(8,5,3,.92) 0%,rgba(8,5,3,.6) 55%,rgba(8,5,3,.15) 100%)}#home.show{justify-content:flex-end}}
+</style>
+<div id="fade"></div>
+<div id="home" role="dialog" aria-label="Deep Seam home screen">
+  <div>
+    <div class="logo"><img src="/*ICONDATA*/" alt="" width="104" height="104"><h1 class="wordmark" aria-label="Deep Seam"><span style="animation-delay:.1s,0s">Deep</span><span style="animation-delay:.3s,0s">Seam</span></h1></div>
+    <p class="tag">Six lamp-lit caverns. Grab every key, then ride the lift out before your air runs dry.</p>
+  </div>
+  <div class="stripe"></div>
+  <div class="menu">
+    <button class="mb pulse" id="contBtn" hidden>Continue<small id="contSub"></small></button>
+    <button class="mb" id="startBtn">New game<small id="newSub">Start from cavern 1</small></button>
+  </div>
+  <div class="chips">
+    <button class="chip" id="helpBtn">How to play</button>
+    <button class="chip" id="homeMute">Sound on</button>
+    <span class="qg"><span class="lab">Graphics</span><button class="chip" data-q="low">Low</button><button class="chip" data-q="med">Medium</button><button class="chip" data-q="high">High</button></span>
+  </div>
+  <p class="foot"><span id="titleHi"></span> <span id="rot">Turn your phone sideways for the best view.</span></p>
+</div>
+
+<div class="ov" id="help"><div class="panel">
+  <h2>How to play</h2>
   <dl class="how">
     <span class="desk"><dt>Move</dt><dd>W A S D, or the arrow keys (left/right turn)</dd><dt>Look</dt><dd>Click the cave, then move the mouse (or drag)</dd><dt>Jump</dt><dd>Space</dd><dt>Extras</dt><dd>M map, P or Esc pause</dd></span>
     <span class="tch"><dt>Move</dt><dd>Touch and drag on the left side</dd><dt>Look</dt><dd>Drag on the right side</dd><dt>Jump</dt><dd>The big Jump button</dd></span>
+    <dt>Goal</dt><dd>Collect every golden key, then walk into the lift gate when it turns green.</dd>
+    <dt>Air</dt><dd>Your air runs down all the time. Whatever is left when you leave becomes bonus points.</dd>
     <dt>Avoid</dt><dd>Red crystals, spiked rollers and pistons. Crumbling ledges give way if you linger.</dd>
   </dl>
-  <p class="note" id="rot">Tip: turn your phone sideways for the best view.</p>
-  <button class="b" id="startBtn">Start</button>
-  <button class="b alt" id="contBtn" hidden>Continue</button>
-  <div class="seg">Graphics <button data-q="low">Low</button><button data-q="med">Medium</button><button data-q="high">High</button></div>
-  <p class="note" id="titleHi"></p>
+  <p class="note">Tip: on iPhone or iPad, tap Share, then Add to Home Screen, to play full screen.</p>
+  <button class="b" id="helpClose">Got it</button>
 </div></div>
 
 <div class="ov" id="pause"><div class="panel">
   <h2>Paused</h2>
   <button class="b" id="resumeBtn">Resume</button>
   <button class="b alt" id="restartBtn">Restart cavern (costs a life)</button>
-  <button class="b alt" id="quitBtn">Quit to title</button>
+  <button class="b alt" id="quitBtn">Quit to home screen</button>
   <div class="seg">Graphics <button data-q="low">Low</button><button data-q="med">Medium</button><button data-q="high">High</button></div>
 </div></div>
 
@@ -160,6 +215,7 @@ body.touch .desk{display:none}body.touch .tch{display:contents}
   <div class="big" id="overScore">0</div>
   <p class="note">Best: <span id="overHi">0</span></p>
   <button class="b" id="againBtn">Try again</button>
+  <button class="b alt" id="overHome">Home</button>
 </div></div>
 
 <div class="ov" id="won"><div class="panel">
@@ -168,6 +224,7 @@ body.touch .desk{display:none}body.touch .tch{display:contents}
   <div class="big" id="wonScore">0</div>
   <p class="note">Best: <span id="wonHi">0</span></p>
   <button class="b" id="wonBtn">Play again</button>
+  <button class="b alt" id="wonHome">Home</button>
 </div></div>
 
 <script>

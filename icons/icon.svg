@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="60%" r="78%">
+      <stop offset="0" stop-color="#6a3c18"/><stop offset="0.42" stop-color="#2a170b"/><stop offset="1" stop-color="#0a0705"/>
+    </radialGradient>
+    <radialGradient id="tunnel" cx="50%" cy="62%" r="62%">
+      <stop offset="0" stop-color="#4a2810"/><stop offset="0.6" stop-color="#180d06"/><stop offset="1" stop-color="#050302"/>
+    </radialGradient>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#ffe08a" stop-opacity="1"/><stop offset="0.35" stop-color="#ffa52e" stop-opacity="0.55"/><stop offset="1" stop-color="#ff7a00" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="post" x1="0" x2="1">
+      <stop offset="0" stop-color="#5a3216"/><stop offset="0.45" stop-color="#b0743a"/><stop offset="1" stop-color="#4a2810"/>
+    </linearGradient>
+    <pattern id="haz" width="64" height="64" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)">
+      <rect width="64" height="64" fill="#151010"/><rect width="32" height="64" fill="#f0b021"/>
+    </pattern>
+    <linearGradient id="rail" x1="0" x2="0" y1="1" y2="0">
+      <stop offset="0" stop-color="#c9ccd2"/><stop offset="1" stop-color="#5a5550"/>
+    </linearGradient>
+  </defs>
+  <rect width="1024" height="1024" fill="url(#bg)"/>
+  <!-- rock rings receding into the mountain -->
+  <path d="M120 1024V540A392 392 0 0 1 904 540V1024Z" fill="#2e1b0f"/>
+  <path d="M120 1024V540A392 392 0 0 1 904 540" fill="none" stroke="#ffb45a" stroke-opacity="0.18" stroke-width="10"/>
+  <path d="M196 1024V560A316 316 0 0 1 828 560V1024Z" fill="#1d110a"/>
+  <path d="M196 1024V560A316 316 0 0 1 828 560" fill="none" stroke="#ffb45a" stroke-opacity="0.14" stroke-width="8"/>
+  <g fill="#3b2414" opacity="0.8">
+    <path d="M150 640l40-30 30 40-38 26z"/><path d="M862 700l-44-20-20 44 40 22z"/><path d="M300 300l50-24 30 34-44 30z"/><path d="M690 286l44 6 4 46-50 8z"/><path d="M160 860l46-10 10 50-44 8z"/><path d="M846 880l-40-20-24 40 44 18z"/>
+  </g>
+  <path d="M290 1024V600A222 222 0 0 1 734 600V1024Z" fill="url(#tunnel)"/>
+  <!-- light pouring out of the tunnel -->
+  <circle cx="512" cy="620" r="330" fill="url(#glow)" opacity="0.85"/>
+  <!-- rails running into the dark -->
+  <g stroke="#2a1a0e" stroke-linecap="round">
+    <path d="M330 1000H694" stroke-width="22"/><path d="M372 900H652" stroke-width="18"/><path d="M408 818H616" stroke-width="15"/>
+  </g>
+  <path d="M352 1024L452 800" stroke="url(#rail)" stroke-width="16" stroke-linecap="round"/>
+  <path d="M672 1024L572 800" stroke="url(#rail)" stroke-width="16" stroke-linecap="round"/>
+  <!-- timber mine entrance with a hazard-striped lintel -->
+  <rect x="246" y="470" width="62" height="560" rx="6" fill="url(#post)" stroke="#1a0e06" stroke-width="10"/>
+  <rect x="716" y="470" width="62" height="560" rx="6" fill="url(#post)" stroke="#1a0e06" stroke-width="10"/>
+  <rect x="200" y="412" width="624" height="84" rx="10" fill="url(#haz)" stroke="#1a0e06" stroke-width="12"/>
+  <g fill="#d8d2c4"><circle cx="277" cy="530" r="9"/><circle cx="747" cy="530" r="9"/><circle cx="240" cy="454" r="8"/><circle cx="784" cy="454" r="8"/></g>
+  <!-- the golden key-gem -->
+  <g stroke="#3a2005" stroke-width="10" stroke-linejoin="round">
+    <path d="M512 486L408 626L512 650Z" fill="#fff0b0"/>
+    <path d="M512 486L616 626L512 650Z" fill="#ffc638"/>
+    <path d="M408 626L512 790L512 650Z" fill="#e0920f"/>
+    <path d="M616 626L512 790L512 650Z" fill="#a85e06"/>
+  </g>
+  <path d="M572 500l10 26 26 10-26 10-10 26-10-26-26-10 26-10z" fill="#ffffff"/>
+  <path d="M440 590l5 13 13 5-13 5-5 13-5-13-13-5 13-5z" fill="#ffffff" opacity="0.85"/>
+</svg>

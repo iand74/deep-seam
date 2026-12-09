@@ -916,7 +916,8 @@ const SFX = {
   update(dt) {
     if (!this.ctx) return;
     const l = this.ctx.listener, p = camera.position;
-    const fx = -Math.sin(G.yaw) * Math.cos(G.pitch), fy = Math.sin(G.pitch), fz = -Math.cos(G.yaw) * Math.cos(G.pitch);
+    camera.getWorldDirection(this.dir || (this.dir = new THREE.Vector3()));
+    const fx = this.dir.x, fy = this.dir.y, fz = this.dir.z;
     if (l.positionX) {
       l.positionX.value = p.x; l.positionY.value = p.y; l.positionZ.value = p.z;
       l.forwardX.value = fx; l.forwardY.value = fy; l.forwardZ.value = fz;
@@ -997,15 +998,15 @@ document.addEventListener('gesturestart', e => e.preventDefault());
 document.addEventListener('visibilitychange', () => { if (document.hidden && G.state === 'play') pause(); });
 
 // ---------- game flow ----------
-const G = { state: 'boot', level: 0, lives: 5, score: 0, L: null, P: null, yaw: -Math.PI / 2, pitch: 0, air: 0, airMax: 0, timer: 0, acc: 0, nextLife: 10000, bob: 0, dip: 0, stepT: 0, airBeep: 0, breathT: 0, breathIn: false, heartT: 0, roll: 0, deathMsg: '', t: 0, dripT: 2 };
+const G = { homeT: 0, homeCycle: 0, homeLevel: 0, homeFading: false, state: 'boot', level: 0, lives: 5, score: 0, L: null, P: null, yaw: -Math.PI / 2, pitch: 0, air: 0, airMax: 0, timer: 0, acc: 0, nextLife: 10000, bob: 0, dip: 0, stepT: 0, airBeep: 0, breathT: 0, breathIn: false, heartT: 0, roll: 0, deathMsg: '', t: 0, dripT: 2 };
 const STEP = 1 / 120;
 const hi = () => saved.hi || 0;
 
 function show(id, on) { $(id).classList.toggle('show', on); }
 function setState(s) {
   G.state = s;
-  ['title', 'pause', 'over', 'won'].forEach(id => show(id, false));
-  if (s === 'title') { show('title', true); refreshTitle(); }
+  ['home', 'help', 'pause', 'over', 'won'].forEach(id => show(id, false));
+  if (s === 'title') { show('home', true); refreshTitle(); G.homeT = 0; G.homeCycle = 0; }
   if (s === 'paused') show('pause', true);
   if (s === 'over') { show('over', true); $('overScore').textContent = G.score.toLocaleString(); $('overHi').textContent = hi().toLocaleString(); }
   if (s === 'won') { show('won', true); $('wonScore').textContent = G.score.toLocaleString(); $('wonHi').textContent = hi().toLocaleString(); }
@@ -1015,11 +1016,15 @@ function setState(s) {
 function refreshTitle() {
   const r = saved.reached || 0;
   $('contBtn').hidden = r < 1;
-  $('contBtn').textContent = 'Continue from cavern ' + (r + 1);
-  $('titleHi').textContent = hi() ? 'Best score ' + hi().toLocaleString() : '';
+  $('contSub').textContent = 'Cavern ' + (r + 1) + ' of ' + C.LEVELS.length + ': ' + C.LEVELS[r].name;
+  $('startBtn').classList.toggle('alt', r >= 1);
+  $('startBtn').classList.toggle('pulse', r < 1);
+  $('titleHi').textContent = hi() ? 'Best score ' + hi().toLocaleString() + '.' : '';
+  syncMute();
 }
 function startGame(from) {
   SFX.init();
+  $('fade').classList.remove('on'); G.homeFading = false;
   G.level = from; G.lives = 5; G.score = 0; G.nextLife = 10000;
   loadLevel(true);
 }
@@ -1100,6 +1105,31 @@ function drawMini() {
   x.beginPath(); x.moveTo(px + dir * s * (0.6 + 1.2 * w), py); x.lineTo(px + dir * s * 0.5, py - s * 0.5); x.lineTo(px + dir * s * 0.5, py + s * 0.5); x.fill();
 }
 
+// ---------- animated home screen: a slow fly-by that tours the caverns ----------
+const HOME_LEN = 17;
+const homeLook = new THREE.Vector3();
+function showcase(idx) {
+  LV = {}; G.L = C.parseLevel(idx); G.P = C.newPlayer(G.L); G.air = G.airMax = G.L.def.air;
+  buildLevel(G.L);
+}
+function homeCam(dt) {
+  G.homeT += dt;
+  if (G.homeT > HOME_LEN - 0.8 && !G.homeFading) { G.homeFading = true; $('fade').classList.add('on'); }
+  if (G.homeT > HOME_LEN) {
+    G.homeT = 0; G.homeCycle++; G.homeFading = false;
+    G.homeLevel = (G.homeLevel + 1) % C.LEVELS.length;
+    showcase(G.homeLevel);
+    setTimeout(() => $('fade').classList.remove('on'), 120);
+  }
+  const u = G.homeT / HOME_LEN, e = u * u * (3 - 2 * u), side = G.homeCycle % 2 ? 1 : -1;
+  const x = 2.5 + e * 27, y = 4.5 + Math.sin(u * Math.PI) * 5.5 + Math.sin(G.t * 0.7) * 0.15;
+  const z = D / 2 + side * (5.2 + Math.sin(u * Math.PI * 2) * 2.2);
+  camera.position.set(x, y, z);
+  homeLook.set(x + 3.5 + Math.sin(u * 6) * 0.8, 6.5 - e * 2 + Math.sin(u * Math.PI) * 1.5, D / 2);
+  camera.lookAt(homeLook);
+  camera.rotation.z += Math.sin(G.t * 0.4) * 0.01;
+}
+
 // ---------- frame update ----------
 let last = performance.now();
 function frame(now) {
@@ -1122,7 +1152,7 @@ function frame(now) {
 
   if (G.state === 'title' || G.state === 'over' || G.state === 'won') {
     L.time += dt; C.updateGuards(L, dt);
-    G.yaw = -Math.PI / 2 + 0.35 + Math.sin(G.t * 0.15) * 0.45; G.pitch = 0.1 + Math.sin(G.t * 0.11) * 0.08;
+    if (G.state !== 'title') { G.yaw = -Math.PI / 2 + 0.35 + Math.sin(G.t * 0.15) * 0.45; G.pitch = 0.1 + Math.sin(G.t * 0.11) * 0.08; }
   }
   if (G.state === 'intro') {
     G.timer -= dt;
@@ -1203,10 +1233,13 @@ function frame(now) {
   }
 
   // camera
-  const camY = P.y + 1.45 + Math.abs(Math.sin(G.bob)) * 0.05 - G.dip;
-  G.dip = G.state === 'dying' ? G.dip : G.dip * Math.pow(0.002, dt);
-  camera.position.set(P.x + Math.cos(G.bob) * 0.02, camY, P.z);
-  camera.rotation.set(G.pitch, G.yaw, G.roll + Math.sin(G.bob * 0.5) * 0.006);
+  if (G.state === 'title') homeCam(dt);
+  else {
+    const camY = P.y + 1.45 + Math.abs(Math.sin(G.bob)) * 0.05 - G.dip;
+    G.dip = G.state === 'dying' ? G.dip : G.dip * Math.pow(0.002, dt);
+    camera.position.set(P.x + Math.cos(G.bob) * 0.02, camY, P.z);
+    camera.rotation.set(G.pitch, G.yaw, G.roll + Math.sin(G.bob * 0.5) * 0.006);
+  }
 
   animateWorld(dt);
   sparks.update(dt); debris.update(dt);
@@ -1292,10 +1325,15 @@ $('contBtn').addEventListener('click', () => startGame(saved.reached || 0));
 $('resumeBtn').addEventListener('click', resume);
 $('restartBtn').addEventListener('click', () => { G.lives = Math.max(1, G.lives - 1); loadLevel(false); });
 $('quitBtn').addEventListener('click', () => setState('title'));
+$('overHome').addEventListener('click', () => setState('title'));
+$('wonHome').addEventListener('click', () => setState('title'));
+$('helpBtn').addEventListener('click', () => { SFX.init(); show('help', true); });
+$('helpClose').addEventListener('click', () => show('help', false));
+$('homeMute').addEventListener('click', () => { SFX.init(); SFX.setMute(!SFX.muted); syncMute(); });
 $('againBtn').addEventListener('click', () => startGame(0));
 $('wonBtn').addEventListener('click', () => startGame(0));
 $('pauseBtn').addEventListener('click', e => { e.stopPropagation(); if (G.state === 'play') pause(); else if (G.state === 'paused') resume(); });
-function syncMute() { $('muteBtn').classList.toggle('off', SFX.muted); $('muteBtn').setAttribute('aria-label', SFX.muted ? 'Sound off' : 'Sound on'); }
+function syncMute() { $('muteBtn').classList.toggle('off', SFX.muted); $('muteBtn').setAttribute('aria-label', SFX.muted ? 'Sound off' : 'Sound on'); $('homeMute').textContent = SFX.muted ? 'Sound off' : 'Sound on'; $('homeMute').classList.toggle('on', !SFX.muted); }
 $('muteBtn').addEventListener('click', e => { e.stopPropagation(); SFX.init(); SFX.setMute(!SFX.muted); syncMute(); });
 $('mapBtn').addEventListener('click', e => { e.stopPropagation(); $('mini').classList.toggle('hide'); });
 document.querySelectorAll('[data-q]').forEach(b => b.addEventListener('click', () => { quality = b.dataset.q; saved.q = quality; store.set(saved); applyQuality(); }));
@@ -1311,9 +1349,8 @@ debris = new Pool(400, false, 0.07);
 dust = makeDust();
 applyQuality();
 // show a live cavern behind the title screen
-LV = {}; G.L = C.parseLevel(0); G.P = C.newPlayer(G.L); G.air = G.airMax = G.L.def.air;
-buildLevel(G.L);
-G.P.x = 5.5; G.yaw = -Math.PI / 2 + 0.35; G.pitch = 0.08;
+G.homeLevel = Math.min(saved.reached || 0, C.LEVELS.length - 1);
+showcase(G.homeLevel);
 $('boot').classList.add('done');
 setState('title');
 requestAnimationFrame(frame);
