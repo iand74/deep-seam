@@ -1,0 +1,11 @@
+Deep Seam sound effects. Every recording here is released under CC0 1.0 (public domain); no attribution is required.
+
+From Kenney.nl (Impact Sounds, RPG Audio, Digital Audio), CC0:
+  step_rock, land, impact, key: via the @netforge/asset-library-files npm package
+  rock: via the arcade Python package (arcade/resources/assets/sounds)
+
+From the SFX Kit by Wyzowl, CC0, via the @fastmotion/sfx npm package:
+  step_wood, cloth, drip, splash, metal_big, slam, lock, ratchet, ratchet_l, slider,
+  latch_l, bell, glass, glass_s, rumble, boom, thud, bonk, coins
+
+The clips were trimmed, level-matched and converted to mono MP3.

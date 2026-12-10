@@ -30,6 +30,7 @@ To host it on GitHub Pages:
 - `src/game.js`: the three.js scene, procedural textures, lighting, particles, audio, input and game flow.
 - `src/shell.html`: the page markup and styles.
 - `icons/`: the app icon (`icon.svg` source plus PNGs) used for the home-screen icon and `manifest.webmanifest`.
+- `sounds/`: recorded sound effects (CC0, see `sounds/CREDITS.txt`). The game loads them from this folder, so serve the site over HTTP (GitHub Pages does) rather than opening the file directly.
 - `build.py`: inlines the sources and icon into `index.html` (`python3 build.py --repo` adds the web app manifest).
 - `tools/solve.js`: an automatic check that every key and exit can be reached (`node tools/solve.js`).
 
@@ -41,4 +42,4 @@ Guardians are listed per level in `core.js`. `drum` is a spiked roller that patr
 
 ## Credits
 
-The idea comes from the classic 8-bit cavern platformers. All levels, art, sound and code here are original.
+The idea comes from the classic 8-bit cavern platformers. All levels, art and code here are original. The sound effects are CC0 recordings from Kenney.nl and the Wyzowl SFX Kit (see `sounds/CREDITS.txt`).
