@@ -228,30 +228,22 @@ body.touch .desk{display:none}body.touch .tch{display:contents}
 </div></div>
 
 <script>
-/*CORE*/
-</script>
-<script>
 (function () {
-  var urls = ['https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js', 'https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js'];
-  function boot() {
-    var s = document.createElement('script');
-    s.textContent = document.getElementById('gamesrc').textContent;
-    try { document.body.appendChild(s); } catch (e) { fail(e); }
+  var three = ['https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js', 'https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js'];
+  var game = ['js/core.js?v=/*VER*/', 'js/game.js?v=/*VER*/'];
+  function fail(msg) { document.getElementById('bootMsg').textContent = 'Could not start the game. ' + (msg || 'Check your connection and reload.'); }
+  window.addEventListener('error', function (e) {
+    if (document.getElementById('boot').classList.contains('done') || !e.message) return;
+    fail(e.message + (e.filename ? ' (' + e.filename.split('/').pop().split('?')[0] + ':' + e.lineno + ')' : ''));
+  });
+  function add(src, ok, bad) { var s = document.createElement('script'); s.src = src; s.async = false; s.onload = ok; s.onerror = bad; document.head.appendChild(s); }
+  function loadGame(i) { if (i >= game.length) return; add(game[i], function () { loadGame(i + 1); }, function () { fail('Missing file ' + game[i].split('?')[0] + '.'); }); }
+  function loadThree(i) {
+    if (i >= three.length) return fail('The 3D engine could not be downloaded. Check your connection and reload.');
+    add(three[i], function () { window.THREE ? loadGame(0) : loadThree(i + 1); }, function () { loadThree(i + 1); });
   }
-  function fail(e) { document.getElementById('bootMsg').textContent = 'Could not start the 3D engine. Check your connection and reload. ' + (e && e.message ? e.message : ''); }
-  function load(i) {
-    if (i >= urls.length) return fail();
-    var s = document.createElement('script'); s.src = urls[i];
-    s.onload = function () { window.THREE ? boot() : load(i + 1); };
-    s.onerror = function () { load(i + 1); };
-    document.head.appendChild(s);
-  }
-  window.addEventListener('error', function (e) { if (!document.getElementById('boot').classList.contains('done')) fail(e); });
-  load(0);
+  loadThree(0);
 })();
-</script>
-<script type="text/plain" id="gamesrc">
-/*GAME*/
 </script>
 </body>
 </html>

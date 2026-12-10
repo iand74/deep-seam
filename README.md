@@ -6,7 +6,7 @@ Six single-screen mine caverns, each turned into a lamp-lit 3D tunnel. In each o
 
 ## Play
 
-Open `index.html` in a browser. It's a single self-contained file that loads three.js from a CDN.
+Open `index.html` in a browser. It loads three.js from a CDN. Sound needs the page served over HTTP (GitHub Pages does this).
 
 To host it on GitHub Pages:
 
@@ -25,13 +25,13 @@ To host it on GitHub Pages:
 
 ## Project layout
 
-- `index.html`: the built game. This is the only file you need to deploy.
+- `index.html` and `js/`: the built game page and its scripts. Deploy these with `sounds/`, `icons/` and `manifest.webmanifest`.
 - `src/core.js`: the level maps (32×16 character grids) and the platform physics. It has no rendering code.
 - `src/game.js`: the three.js scene, procedural textures, lighting, particles, audio, input and game flow.
 - `src/shell.html`: the page markup and styles.
 - `icons/`: the app icon (`icon.svg` source plus PNGs) used for the home-screen icon and `manifest.webmanifest`.
 - `sounds/`: recorded sound effects (CC0, see `sounds/CREDITS.txt`). The game loads them from this folder, so serve the site over HTTP (GitHub Pages does) rather than opening the file directly.
-- `build.py`: inlines the sources and icon into `index.html` (`python3 build.py --repo` adds the web app manifest).
+- `build.py`: copies the sources into `js/` and builds `index.html` with the icon (`python3 build.py --repo` adds the web app manifest).
 - `tools/solve.js`: an automatic check that every key and exit can be reached (`node tools/solve.js`).
 
 ### Level legend
