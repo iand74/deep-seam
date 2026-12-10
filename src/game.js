@@ -1,7 +1,7 @@
 // ===== Deep Seam: rendering, input, audio, game flow =====
 {
 'use strict';
-const C = Core, W = C.W, H = C.H, D = C.D;
+const C = Core, W = C.W, H = C.H, D = C.D, SY = C.SY;
 const $ = id => document.getElementById(id);
 const store = {
   get() { try { return JSON.parse(localStorage.getItem('deepseam.v1')) || {}; } catch (e) { return {}; } },
@@ -25,6 +25,7 @@ const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(72, 1, 0.05, 90);
 camera.rotation.order = 'YXZ';
 scene.add(camera);
+const root = new THREE.Group(); root.scale.y = SY; scene.add(root);
 
 const spot = new THREE.SpotLight(0xfff0d8, 2.8, 34, 0.62, 0.55, 1.2);
 spot.position.set(0.18, 0.14, 0.05);
@@ -229,7 +230,7 @@ function std(o, envI) {
 }
 function glowSprite(color, size, opacity) {
   const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: shared.glow, color, transparent: true, opacity: opacity == null ? 0.8 : opacity, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
-  s.scale.set(size, size, 1);
+  s.scale.set(size, size / SY, 1);
   return s;
 }
 
@@ -264,7 +265,7 @@ class Pool {
     this.geo = g;
     this.points = new THREE.Points(g, new THREE.PointsMaterial({ size, map: shared.glow, vertexColors: true, transparent: true, depthWrite: false, blending: additive ? THREE.AdditiveBlending : THREE.NormalBlending, sizeAttenuation: true }));
     this.points.frustumCulled = false;
-    scene.add(this.points);
+    root.add(this.points);
   }
   spawn(x, y, z, vx, vy, vz, c, life, grav) {
     const i = this.i; this.i = (this.i + 1) % this.n;
@@ -301,7 +302,7 @@ function makeDust() {
   for (let i = 0; i < n; i++) { pos[i * 3] = rnd(-4, W + 4); pos[i * 3 + 1] = rnd(-8, H + 6); pos[i * 3 + 2] = rnd(-10, D + 10); seed[i] = Math.random() * 100; }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
   const m = new THREE.PointsMaterial({ size: 0.06, map: shared.glow, color: 0xffe0b0, transparent: true, opacity: 0.55, depthWrite: false, blending: THREE.AdditiveBlending });
-  const points = new THREE.Points(g, m); points.frustumCulled = false; scene.add(points);
+  const points = new THREE.Points(g, m); points.frustumCulled = false; root.add(points);
   return { points, pos, seed, n, update(dt, t) {
     for (let i = 0; i < n; i++) {
       const s = seed[i];
@@ -337,7 +338,7 @@ function disposeWorld() {
     if (o.geometry) o.geometry.dispose();
     if (o.material) [].concat(o.material).forEach(m => m.dispose());
   });
-  scene.remove(world); world = null;
+  root.remove(world); world = null;
 }
 function themeTextures(L) {
   if (texCache.idx === L.idx) return texCache.T;
@@ -353,7 +354,7 @@ function themeTextures(L) {
 function buildLevel(L) {
   disposeWorld();
   sharedTex();
-  world = new THREE.Group(); scene.add(world);
+  world = new THREE.Group(); root.add(world);
   const th = L.def.theme, T = themeTextures(L);
   scene.fog = new THREE.FogExp2(th.fog, 0.022);
   scene.background = new THREE.Color(th.fog);
@@ -377,7 +378,7 @@ function buildLevel(L) {
   const cause = new THREE.Mesh(worldUV(new THREE.BoxGeometry(W - 2, 1.4, D + 0.9), 1 / 3), causeMat);
   cause.position.set(W / 2, 0.3, D / 2); cause.receiveShadow = true; world.add(cause);
   const arch = new THREE.Mesh(worldUV(new THREE.BoxGeometry(W, 1.6, D + 2.4), 1 / 3), causeMat);
-  arch.position.set(W / 2, H - 0.2, D / 2); arch.receiveShadow = true; world.add(arch);
+  arch.position.set(W / 2, H + 0.8, D / 2); arch.receiveShadow = true; world.add(arch);
   const colGeo = new THREE.CylinderGeometry(1.0, 1.9, 12, 12, 8);
   { const p = colGeo.attributes.position; for (let i = 0; i < p.count; i++) { const k = 1 + (hash2(i, 7, 3) - 0.5) * 0.35; p.setXYZ(i, p.getX(i) * k, p.getY(i), p.getZ(i) * k); } colGeo.computeVertexNormals(); }
   instanced(colGeo, rockMat, [4, 10.5, 16, 21.5, 28].map(x => [x, -6.4, D / 2, 0, rnd(0, 6), 0]), false);
@@ -454,7 +455,7 @@ function buildLevel(L) {
       for (let c = c0; c <= c1 + 1; c++) rposts.push([c, top + 0.5, z]);
     }
     if (cables) for (const x of [c0 + 0.3, c1 + 0.7]) for (const z of [-0.14, D + 0.14]) {
-      const len = H - 1 - (top - 0.25); hang.push([x, top - 0.25 + len / 2, z, 0, 0, 0, 1, len, 1]);
+      const len = H - (top - 0.25); hang.push([x, top - 0.25 + len / 2, z, 0, 0, 0, 1, len, 1]);
     }
   };
   railRun(1, W - 2, 1, false);
@@ -479,7 +480,7 @@ function buildLevel(L) {
 
   // stalactites from the ceiling, rubble along the walls, boulders bulging from walls
   const stal = [], rubble = [], boulders = [];
-  for (let i = 0; i < 70; i++) { const h = rnd(0.2, 0.9); stal.push([rnd(1.2, W - 1.2), H - 1 - h / 2, rnd(-1, D + 1), Math.PI + rnd(-0.1, 0.1), rnd(0, 6), 0, rnd(0.7, 1.6), h, rnd(0.7, 1.6)]); }
+  for (let i = 0; i < 70; i++) { const h = rnd(0.2, 0.9); stal.push([rnd(1.2, W - 1.2), H - h / 2, rnd(-1, D + 1), Math.PI + rnd(-0.1, 0.1), rnd(0, 6), 0, rnd(0.7, 1.6), h, rnd(0.7, 1.6)]); }
   instanced(new THREE.ConeGeometry(0.1, 1, 6), rockMat, stal, true);
   for (let r = 1; r < H; r++) for (let c = 1; c < W - 1; c++) {
     if (!C.TOP.has(L.grid[r][c]) || L.grid[r - 1][c] !== '.') continue;
@@ -669,7 +670,7 @@ function makePiston(L, gd, hazardMat, metalMat, darkMetal) {
   teeth.forEach((a, i) => place(tm, i, ...a)); tm.castShadow = true; g.add(tm);
   const light = new THREE.Mesh(new THREE.BoxGeometry(1.07, 0.08, D - 0.3), new THREE.MeshBasicMaterial({ color: 0xff3020 })); light.position.y = 0.2; g.add(light);
   // ceiling above the piston's highest point
-  let r = H - 1 - Math.floor(gd.y1 + 0.9), ceil = H - 1;
+  let r = H - 1 - Math.floor(gd.y1 + 0.9), ceil = H;
   for (; r >= 0; r--) { const ch = C.tile(L, gd.c, r); if (ch === '#') { ceil = H - 1 - r; break; } if (ch !== '.' && ch !== '^') { ceil = H - r - 0.25; break; } }
   const rods = [-0.9, 0.9].map(dz => {
     const m = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 1, 12), metalMat); m.position.set(gd.c + 0.5, 0, D / 2 + dz); m.castShadow = true; world.add(m); return m;
@@ -720,8 +721,8 @@ const SFX = {
     return b;
   },
   setPos(p, v) {
-    if (p.positionX) { p.positionX.value = v.x; p.positionY.value = v.y; p.positionZ.value = v.z; }
-    else p.setPosition(v.x, v.y, v.z);
+    if (p.positionX) { p.positionX.value = v.x; p.positionY.value = v.y * SY; p.positionZ.value = v.z; }
+    else p.setPosition(v.x, v.y * SY, v.z);
   },
   route(o) {
     const c = this.ctx, g = c.createGain(); g.gain.value = o.vol == null ? 1 : o.vol;
@@ -826,7 +827,7 @@ const SFX = {
 const keys = new Set();
 const inp = { jump: false, look: { dx: 0, dy: 0 }, joy: null, lookId: null, lx: 0, ly: 0, mx: 0, my: 0, locked: false, drag: false };
 window.addEventListener('keydown', e => {
-  if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault();
+  if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'PageUp', 'PageDown'].includes(e.code)) e.preventDefault();
   SFX.init();
   if (!keys.has(e.code) && e.code === 'Space') inp.jump = true;
   keys.add(e.code);
@@ -886,6 +887,8 @@ const jb = $('jumpBtn');
 jb.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); SFX.init(); inp.jump = true; jb.classList.add('on'); if (G.state === 'intro' && G.timer < 1.6) G.timer = 0; });
 ['pointerup', 'pointercancel', 'pointerleave'].forEach(t => jb.addEventListener(t, () => jb.classList.remove('on')));
 document.addEventListener('gesturestart', e => e.preventDefault());
+['touchstart', 'touchmove'].forEach(t => canvas.addEventListener(t, e => { if (e.cancelable) e.preventDefault(); }, { passive: false }));
+jb.addEventListener('touchstart', e => { if (e.cancelable) e.preventDefault(); }, { passive: false });
 document.addEventListener('visibilitychange', () => { if (document.hidden && G.state === 'play') pause(); });
 
 // ---------- game flow ----------
@@ -1015,8 +1018,8 @@ function homeCam(dt) {
   const u = G.homeT / HOME_LEN, e = u * u * (3 - 2 * u), side = G.homeCycle % 2 ? 1 : -1;
   const x = 2.5 + e * 27, y = 4.5 + Math.sin(u * Math.PI) * 5.5 + Math.sin(G.t * 0.7) * 0.15;
   const z = D / 2 + side * (5.2 + Math.sin(u * Math.PI * 2) * 2.2);
-  camera.position.set(x, y, z);
-  homeLook.set(x + 3.5 + Math.sin(u * 6) * 0.8, 6.5 - e * 2 + Math.sin(u * Math.PI) * 1.5, D / 2);
+  camera.position.set(x, y * SY, z);
+  homeLook.set(x + 3.5 + Math.sin(u * 6) * 0.8, (6.5 - e * 2 + Math.sin(u * Math.PI) * 1.5) * SY, D / 2);
   camera.lookAt(homeLook);
   camera.rotation.z += Math.sin(G.t * 0.4) * 0.01;
 }
@@ -1036,8 +1039,11 @@ function frame(now) {
     let turn = 0;
     if (keys.has('ArrowLeft') || keys.has('KeyQ')) turn += 1;
     if (keys.has('ArrowRight') || keys.has('KeyE')) turn -= 1;
+    let tilt = 0;
+    if (keys.has('KeyR') || keys.has('PageUp')) tilt += 1;
+    if (keys.has('KeyF') || keys.has('PageDown')) tilt -= 1;
     G.yaw += turn * 2.4 * dt - inp.look.dx;
-    G.pitch = Math.max(-1.45, Math.min(1.45, G.pitch - inp.look.dy));
+    G.pitch = Math.max(-1.45, Math.min(1.45, G.pitch - inp.look.dy + tilt * 1.6 * dt));
   }
   inp.look.dx = inp.look.dy = 0;
 
@@ -1125,7 +1131,7 @@ function frame(now) {
   // camera
   if (G.state === 'title') homeCam(dt);
   else {
-    const camY = P.y + 1.45 + Math.abs(Math.sin(G.bob)) * 0.05 - G.dip;
+    const camY = P.y * SY + 1.45 + Math.abs(Math.sin(G.bob)) * 0.05 - G.dip;
     G.dip = G.state === 'dying' ? G.dip : G.dip * Math.pow(0.002, dt);
     camera.position.set(P.x + Math.cos(G.bob) * 0.02, camY, P.z);
     camera.rotation.set(G.pitch, G.yaw, G.roll + Math.sin(G.bob * 0.5) * 0.006);

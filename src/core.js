@@ -1,7 +1,8 @@
 // ===== Deep Seam core: levels + physics (no rendering) =====
 const Core = (() => {
   const W = 32, H = 16, D = 4;
-  const G = 30, JUMP_V = 14, SPEED = 5, PH = 1.6, PW = 0.3, CONV = 2.2, MAXFALL = 26;
+  const SY = 0.75; // world units per tile vertically: the caverns are 25% shorter than they are wide
+  const G = 30, JUMP_V = 14, SPEED = 5, PH = 1.6 / SY, PW = 0.3, CONV = 2.2, MAXFALL = 26;
   const DRUM_R = 0.55, CRUMBLE_TIME = 0.6;
 
   // Legend: # rock  = ledge  ~ crumbling ledge  < > conveyor  ^ crystal spikes
@@ -46,7 +47,7 @@ const Core = (() => {
         '#....<<<<<<<<<#..#>>>>>>>>.....#',
         '#.............#..#.............#',
         '#.............#..#.............#',
-        '#=====........#==#.......~~~~~.#',
+        '#=====.........==........~~~~~.#',
         '#...........................K..#',
         '#..............................#',
         '#.....>>>>>>>>>>>>>>>>>>>>.....#',
@@ -101,7 +102,7 @@ const Core = (() => {
         '#..========.....##.....=======.#',
         '#...............##.............#',
         '#...............##.............#',
-        '#===............##......===....#',
+        '#===....................===....#',
         '#..............................#',
         '#S.....K......K......K......X..#',
         '################################',
@@ -153,7 +154,7 @@ const Core = (() => {
         '#....<<<<<<<....====....#===...#',
         '#.......................#......#',
         '#..........K............#..K...#',
-        '#=====.......=======....#.=====#',
+        '#=====.......=======......=====#',
         '#..............................#',
         '#..............................#',
         '#....========....>>>>>>>>>>>===#',
@@ -199,6 +200,7 @@ const Core = (() => {
 
   function tile(L, c, r) {
     if (c < 0 || c >= W || r < 0 || r >= H) return '#';
+    if (r === 0 && c > 0 && c < W - 1) return '.'; // headroom: the roof sits above the top row
     return L.grid[r][c];
   }
 
@@ -333,6 +335,6 @@ const Core = (() => {
     return L.open && p.x > e.x0 + 0.3 && p.x < e.x1 - 0.3 && p.y >= e.y0 - 0.01 && p.y < e.y0 + 1;
   }
 
-  return { W, H, D, G, JUMP_V, SPEED, PH, PW, DRUM_R, LEVELS, parseLevel, tile, newPlayer, stepPlayer, hazardHit, updateGuards, guardHit, collectKeys, atExit, TOP };
+  return { W, H, D, SY, G, JUMP_V, SPEED, PH, PW, DRUM_R, LEVELS, parseLevel, tile, newPlayer, stepPlayer, hazardHit, updateGuards, guardHit, collectKeys, atExit, TOP };
 })();
 if (typeof module !== 'undefined') module.exports = Core;
