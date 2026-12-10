@@ -257,10 +257,11 @@ const Core = (() => {
         let hit = null, centre = null;
         for (let c = c0; c <= c1; c++) {
           const ch = tile(L, c, r);
-          if (TOP.has(ch)) { hit = hit || ch; if (c === Math.floor(p.x)) centre = ch; }
+          if (TOP.has(ch) && !(ch !== '#' && p.passed && p.passed.has(r * W + c))) { hit = hit || ch; if (c === Math.floor(p.x)) centre = ch; }
         }
         if (hit) {
           p.y = t; p.vy = 0; p.grounded = true; p.groundCh = centre || hit;
+          if (p.passed) p.passed.clear();
           if (!opts.noCrumble) {
             for (let c = c0; c <= c1; c++) if (tile(L, c, r) === '~') {
               L.crumble[r][c] -= dt / CRUMBLE_TIME;
@@ -272,6 +273,15 @@ const Core = (() => {
       }
     } else {
       const prevHead = prevY + PH, head = p.y + PH;
+      // ledges your head passes up through on this jump won't catch you on the way down
+      p.passed = p.passed || new Set();
+      for (let b = Math.ceil(prevHead - 1e-6); b < head + 0.25; b++) {
+        const r = H - b, rr = H - 1 - b;
+        for (let c = c0; c <= c1; c++) {
+          const ch = tile(L, c, r), sb = H - r - 0.25;
+          if (TOP.has(ch) && ch !== '#' && prevHead <= sb + 1e-6 && head > sb) p.passed.add(r * W + c);
+        }
+      }
       for (let b = Math.ceil(prevHead - 1e-6); b < head; b++) {
         const r = H - 1 - b;
         let blocked = false;
